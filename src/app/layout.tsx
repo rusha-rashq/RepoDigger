@@ -1,5 +1,5 @@
 import "~/styles/globals.css";
-
+import { Toaster } from "sonner";
 import { ClerkProvider } from "@clerk/nextjs";
 
 import { type Metadata } from "next";
@@ -26,6 +26,7 @@ export default function RootLayout({
       <html lang="en" className={`${geist.variable}`}>
       <body>
         <TRPCReactProvider>{children}</TRPCReactProvider>
+        <Toaster richColors />
       </body>
     </html>
     </ClerkProvider>

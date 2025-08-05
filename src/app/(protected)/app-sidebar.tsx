@@ -8,6 +8,8 @@ import { Button } from "~/components/ui/button";
 import { Sidebar, SidebarContent, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from "~/components/ui/sidebar";
 import { cn } from "~/lib/utils";
 import Image from 'next/image'
+import useProject from "~/hooks/use-project";
+import { set } from "date-fns";
 
 const items = [
     {
@@ -47,6 +49,7 @@ const projects = [
 export function AppSidebar() {
     const pathname = usePathname();
     const { open } = useSidebar();
+    const { projects, projectId, setProjectId } = useProject();
     return (
         <Sidebar collapsible="icon" variant="floating">
             <SidebarHeader>
@@ -89,14 +92,16 @@ export function AppSidebar() {
                     </SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
-                            {projects.map(project => {
+                            {projects?.map(project => {
                                 return (
                                     <SidebarMenuItem key={project.name}>
                                         <SidebarMenuButton asChild>
-                                            <div>
+                                            <div onClick={() => {
+                                                setProjectId(project.id)
+                                            }}>
                                                 <div className={cn('rounded-sm border size-6 flex items-center justify-center text-sm bg-white text-primary',
                                                     {
-                                                        'bg-primary text-white': true
+                                                        'bg-primary text-white': project.id === projectId,
                                                     }
                                                 )}>
                                                     {project.name[0]}

@@ -3,6 +3,9 @@ import React from 'react'
 import { useForm } from 'react-hook-form'
 import { Button } from '~/components/ui/button'
 import { Input } from '~/components/ui/input'
+import { api } from '~/trpc/react'
+import { toast } from 'sonner'
+import useRefetch from '~/hooks/use-refetch'
 
 type FormInput = {
     repoUrl: string
@@ -12,9 +15,24 @@ type FormInput = {
 
 const CreatePage = () => {
     const { register, handleSubmit, reset } = useForm<FormInput>()
+    const createProject = api.project.createProject.useMutation()
+    const refetch = useRefetch()    
 
     function onSubmit(data: FormInput) {
-        window.alert(JSON.stringify(data, null, 2))
+        createProject.mutate({
+            githubUrl: data.repoUrl,
+            name: data.projectName,
+            githubToken: data.githubToken
+        }, {
+            onSuccess: () => {
+                toast.success('Project created successfully')
+                refetch()
+                reset()
+            },
+            onError: () => {
+                toast.error('Failed to create project')
+            }
+        })
         return true
     }
 
@@ -47,7 +65,7 @@ const CreatePage = () => {
                             placeholder='Github Token (Optional)'
                         />
                         <div className="h-4"></div>
-                        <Button className="bg-blue-900 hover:bg-blue-800 text-white">
+                        <Button className="bg-blue-900 hover:bg-blue-800 text-white" type ='submit' disabled={createProject.isPending}>
                             Create Project
                         </Button>
                     </form>
